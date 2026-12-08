@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tim Agentic AI Subspesialis Penyakit Dalam</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: '#2b6cff',
+            darkbg: '#0f1115',
+            darkpane: '#161920',
+            darkcard: '#1f232d',
+            darkline: '#262b36',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar untuk tampilan messenger yang rapi */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(130, 140, 160, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(130, 140, 160, 0.45);
+    }
+
+    /* Animasi titik mengetik (typing indicator) */
+    @keyframes blinkDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-typing span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+      animation: blinkDot 1.3s infinite ease-in-out both;
+      margin: 0 1.5px;
+    }
+    .dot-typing span:nth-child(1) { animation-delay: -0.32s; }
+    .dot-typing span:nth-child(2) { animation-delay: -0.16s; }
+    .dot-typing span:nth-child(3) { animation-delay: 0s; }
+
+    /* Animasi munculnya bubble pesan */
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-anim {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#eceef2] dark:bg-darkbg text-[#15171c] dark:text-[#eceef3] font-sans antialiased h-[100dvh] overflow-hidden selection:bg-brand selection:text-white">
+
+  <!-- Container Utama Aplikasi -->
+  <div id="app" class="flex h-full w-full max-w-[1600px] mx-auto shadow-2xl overflow-hidden bg-[#f6f6f8] dark:bg-darkpane">
+
+    <!-- ==================== SIDEBAR KIRI (DAFTAR AGEN & TIM) ==================== -->
+    <aside id="sidebar" class="w-full md:w-[350px] lg:w-[370px] flex-shrink-0 flex flex-col border-r border-[#e1e3e9] dark:border-darkline bg-[#f6f6f8] dark:bg-darkpane h-full transition-all duration-200">
+      
+      <!-- Header Sidebar -->
+      <div class="px-4 pt-4 pb-2 flex items-center justify-between">
+        <div>
+          <h1 class="text-[16px] font-bold tracking-tight text-[#15171c] dark:text-white flex items-center gap-2">
+            <span>Tim Subspesialis</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand/15 text-brand">AI Agentic</span>
+          </h1>
+          <p class="text-[11.5px] text-[#7b8090] dark:text-[#8c93a3]">Penyakit Dalam & Gizi Klinik · Konsultan</p>
+        </div>
+
+        <!-- Tombol Aksi Sidebar: Theme Toggle & Settings API -->
+        <div class="flex items-center gap-1.5">
+          <button id="btn-theme" title="Ganti Tema Terang/Gelap" class="p-2 rounded-xl text-[#7b8090] dark:text-[#8c93a3] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+            <!-- Icon Sun (muncul saat dark mode) -->
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <!-- Icon Moon (muncul saat light mode) -->
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <button id="btn-settings" title="Pengaturan API Key Gemini" class="p-2 rounded-xl text-[#7b8090] dark:text-[#8c93a3] hover:bg-black/5 dark:hover:bg-white/10 transition-colors relative">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span id="api-status-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pinned Utama di Atas: Chief Geriatri & Rapat Tim -->
+      <div id="pins-container" class="flex justify-center gap-7 py-3 px-4 border-b border-[#e1e3e9]/60 dark:border-darkline/60">
+        <!-- Diisi via JS -->
+      </div>
+
+      <!-- Daftar 14 Divisi Subspesialis (Terkelompok: Penyakit Dalam & Gizi Klinik) -->
+      <div id="agent-list" class="flex-1 overflow-y-auto px-2.5 py-2 space-y-0.5">
+        <!-- Diisi via JS -->
+      </div>
+
+      <!-- Disclaimer Edukatif Bawah Sidebar -->
+      <div class="px-4 py-3 text-[11px] leading-relaxed text-[#7b8090] dark:text-[#8c93a3] border-t border-[#e1e3e9] dark:border-darkline bg-black/[0.015] dark:bg-black/20">
+        <strong class="font-semibold text-[#15171c] dark:text-gray-300">Disclaimer Medis:</strong> Simulasi edukatif oleh agen AI konsultan. Bukan pengganti diagnosis klinis atau nasihat medis pribadi. Untuk keluhan nyata, segera konsultasikan dengan dokter secara langsung.
+      </div>
+    </aside>
+
+    <!-- ==================== PANEL KANAN (AREA OBROLAN & RAPAT TIM) ==================== -->
+    <main id="chat-panel" class="hidden md:flex flex-1 flex-col h-full min-w-0 bg-[#eceef2] dark:bg-darkbg relative">
+      
+      <!-- Header Chat -->
+      <header class="px-4 py-3 border-b border-[#e1e3e9] dark:border-darkline bg-[#f6f6f8]/95 dark:bg-darkpane/95 backdrop-blur-md flex items-center justify-between gap-3 z-10">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Tombol Kembali (khusus Mobile) -->
+          <button id="btn-back" aria-label="Kembali ke daftar" class="md:hidden p-1.5 -ml-1.5 rounded-xl text-[#15171c] dark:text-white hover:bg-black/5 dark:hover:bg-white/10">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <!-- Avatar Header -->
+          <div id="header-avatar" class="w-10 h-10 flex-shrink-0"></div>
+
+          <!-- Judul & Subjudul -->
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="header-title" class="font-bold text-[15px] truncate text-[#15171c] dark:text-white">Rapat Tim</h2>
+              <span id="header-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">Multi-Agen</span>
+            </div>
+            <p id="header-sub" class="text-[12px] text-[#7b8090] dark:text-[#8c93a3] truncate">dr. Puguh Widagdo, SpPD memilih spesialis dan menyusun rencana terpadu</p>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Obrolan: Salin Ringkasan & Reset -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="btn-export" title="Salin Ringkasan Obrolan / Rapat" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-medium border border-[#e1e3e9] dark:border-darkline bg-white dark:bg-darkcard text-[#15171c] dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/10 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span class="hidden sm:inline">Salin Ringkasan</span>
+          </button>
+
+          <button id="btn-reset" title="Reset Obrolan Ini" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-medium border border-[#e1e3e9] dark:border-darkline bg-white dark:bg-darkcard text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Bar Status Proses Agentic (Muncul saat Rapat Tim sedang berlangsung) -->
+      <div id="workflow-banner" class="hidden px-4 py-2 bg-brand/10 dark:bg-brand/15 border-b border-brand/20 text-[12px] text-brand dark:text-blue-300 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-medium">
+          <span class="w-2 h-2 rounded-full bg-brand animate-ping"></span>
+          <span id="workflow-text">dr. Puguh Widagdo, SpPD sedang menganalisis kasus...</span>
+        </div>
+        <span id="workflow-step" class="text-[11px] font-semibold opacity-80">Tahap 1/3</span>
+      </div>
+
+      <!-- Area Pesan -->
+      <div id="messages-area" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-3.5">
+        <!-- Diisi via JS -->
+      </div>
+
+      <!-- Input Bar Bawah -->
+      <div class="p-3 sm:p-4 border-t border-[#e1e3e9] dark:border-darkline bg-[#f6f6f8] dark:bg-darkpane">
+        <div class="max-w-4xl mx-auto flex items-end gap-2.5">
+          <textarea 
+            id="chat-input" 
+            rows="1" 
+            placeholder="Ketik kasus klinis pasien untuk didiskusikan dalam Rapat Tim..." 
+            class="flex-1 resize-none rounded-2xl border border-[#e1e3e9] dark:border-darkline bg-white dark:bg-darkcard px-4 py-3 text-[14px] text-[#15171c] dark:text-white placeholder-[#7b8090] dark:placeholder-[#8c93a3] focus:outline-none focus:ring-2 focus:ring-brand/50 max-h-36 leading-relaxed"
+          ></textarea>
+          <button 
+            id="btn-send" 
+            class="h-[46px] px-5 rounded-2xl bg-brand hover:bg-blue-600 active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none text-white font-semibold text-[14px] flex items-center gap-2 shadow-sm transition-all flex-shrink-0"
+          >
+            <span>Kirim</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL PENGATURAN API KEY ==================== -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-darkpane border border-[#e1e3e9] dark:border-darkline rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-[16px] text-[#15171c] dark:text-white">Konfigurasi Gemini API</h3>
+        <button id="btn-close-modal" class="p-1 rounded-lg text-[#7b8090] hover:bg-black/5 dark:hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-[13px] text-[#7b8090] dark:text-[#8c93a3] mb-4 leading-relaxed">
+        Aplikasi ini terhubung otomatis ke runtime Gemini API (<code class="text-xs px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">gemini-3-flash-preview</code>). Jika Anda menjalankannya secara mandiri di luar lingkungan pratinjau, masukkan kunci API Google AI Studio Anda di bawah ini.
+      </p>
+      <label class="block text-[12px] font-semibold mb-1.5 text-[#15171c] dark:text-gray-300">Gemini API Key (Opsional di Preview)</label>
+      <input 
+        type="password" 
+        id="input-apikey" 
+        placeholder="AIzaSy..." 
+        class="w-full rounded-xl border border-[#e1e3e9] dark:border-darkline bg-[#f6f6f8] dark:bg-darkcard px-3.5 py-2.5 text-[13.5px] text-[#15171c] dark:text-white focus:outline-none focus:ring-2 focus:ring-brand mb-4"
+      />
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-clear-key" class="px-3.5 py-2 rounded-xl text-[13px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10">Hapus Key</button>
+        <button id="btn-save-key" class="px-4 py-2 rounded-xl text-[13px] font-semibold bg-brand text-white hover:bg-blue-600">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+    <div id="toast-msg" class="px-4 py-2 rounded-full bg-[#15171c] dark:bg-white text-white dark:text-[#15171c] text-[13px] font-medium shadow-lg">
+      Tersalin ke papan klip
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * DATA AGEN SUBSPESIALIS PENYAKIT DALAM & KONFIGURASI SISTEM
+     * ============================================================================
+     */
+    const AGENTS = [
+      {
+        id: "chief",
+        name: "dr. Puguh Widagdo, SpPD",
+        shortName: "dr. Puguh",
+        title: "Chief Leader",
+        color: "#15171c",
+        desc: "Chief Leader · Koordinator Tim & Tata Laksana Terpadu Penyakit Dalam",
+        chief: true
+      },
+      {
+        id: "ger",
+        name: "Geriatri",
+        title: "Sp.PD-KGer",
+        category: "sppd",
+        color: "#475569",
+        desc: "Sindrom geriatri, polifarmasi, frailty (kerapuhan), masalah kesehatan multipel dan perawatan lansia"
+      },
+      {
+        id: "kai",
+        name: "Alergi-Imunologi",
+        title: "Sp.PD-KAI",
+        category: "sppd",
+        color: "#f26a0f",
+        desc: "Alergi, asma alergi, rinitis, urtikaria, autoimun dan vaskulitis"
+      },
+      {
+        id: "kemd",
+        name: "Endokrin-Diabetes",
+        title: "Sp.PD-KEMD",
+        category: "sppd",
+        color: "#a0642f",
+        desc: "Hormon, metabolisme, tiroid dan diabetes melitus"
+      },
+      {
+        id: "kgeh",
+        name: "Gastro-Hepatologi",
+        title: "Sp.PD-KGEH",
+        category: "sppd",
+        color: "#e53545",
+        desc: "Lambung, usus, pankreas, hati dan kantung empedu"
+      },
+      {
+        id: "kgh",
+        name: "Ginjal-Hipertensi",
+        title: "Sp.PD-KGH",
+        category: "sppd",
+        color: "#1e9bf0",
+        desc: "Penyakit ginjal kronik dan hipertensi kompleks"
+      },
+      {
+        id: "khom",
+        name: "Hematologi-Onkologi",
+        title: "Sp.PD-KHOM",
+        category: "sppd",
+        color: "#9b3fd1",
+        desc: "Kelainan darah, gangguan pembekuan, leukemia, kanker dan kemoterapi"
+      },
+      {
+        id: "kkv",
+        name: "Kardiovaskular",
+        title: "Sp.PD-KKV",
+        category: "sppd",
+        color: "#d6224a",
+        desc: "Penyakit jantung dan pembuluh darah"
+      },
+      {
+        id: "kpti",
+        name: "Tropik-Infeksi",
+        title: "Sp.PD-KPTI",
+        category: "sppd",
+        color: "#22b45a",
+        desc: "Infeksi bakteri, virus, jamur, HIV, parasit dan penyakit tropis"
+      },
+      {
+        id: "kpsi",
+        name: "Psikosomatik",
+        title: "Sp.PD-KPsi",
+        category: "sppd",
+        color: "#e0a800",
+        desc: "Keluhan fisik yang terkait faktor psikologis dan stres"
+      },
+      {
+        id: "kp",
+        name: "Pulmonologi",
+        title: "Sp.PD-KP",
+        category: "sppd",
+        color: "#0fb3a8",
+        desc: "PPOK, asma, infeksi paru dan gangguan tidur terkait napas"
+      },
+      {
+        id: "kr",
+        name: "Reumatologi",
+        title: "Sp.PD-KR",
+        category: "sppd",
+        color: "#3f5bd9",
+        desc: "Sendi, otot, tulang non-bedah dan jaringan ikat/autoimun"
+      },
+      {
+        id: "spgk_km",
+        name: "Nutrisi Kelainan Metabolisme",
+        title: "Sp.GK, Subsp.KM",
+        category: "spgk",
+        color: "#16a34a",
+        desc: "Terapi nutrisi presisi DM komplikasi, dislipidemia berat, sindrom metabolik, gangguan organ kronis (PGK dengan/tanpa dialisis, sirosis hati, gagal jantung), obesitas morbid, sindrom refeeding, dan gangguan makan (anoreksia/bulimia)"
+      },
+      {
+        id: "spgk_pk",
+        name: "Nutrisi Penyakit Kritis",
+        title: "Sp.GK, Subsp.PK",
+        category: "spgk",
+        color: "#0284c7",
+        desc: "Dukungan nutrisi intensif ICU/HCU (ventilator, sepsis, syok, trauma multipel, luka bakar luas) serta jalur pemberian nutrisi enteral (NGT/PEG) dan nutrisi parenteral total (TPN)"
+      },
+      {
+        id: "spgk_onk",
+        name: "Nutrisi Onkologi & Perioperatif",
+        title: "Sp.GK (K)",
+        category: "spgk",
+        color: "#db2777",
+        desc: "Pencegahan dan tata laksana cancer cachexia, manajemen efek samping kemoterapi/radioterapi pada asupan makan, nutrisi perioperatif bedah mayor, dan pendekatan nutrigenomik"
+      }
+    ];
+
+    const GROUP_CHANNEL = {
+      id: "grup",
+      name: "Rapat Tim",
+      title: "Konferensi Kasus Multi-Subspesialis",
+      desc: "dr. Puguh Widagdo, SpPD memilih spesialis relevan (Penyakit Dalam & Gizi Klinik) dan menyusun rencana terpadu",
+      group: true
+    };
+
+    const AGENT_MAP = Object.fromEntries(AGENTS.map(a => [a.id, a]));
+
+    // Aturan Dasar Konsultan Penyakit Dalam & Gizi Klinik
+    const SYSTEM_BASE_RULE = `Kamu adalah agen AI simulasi dokter konsultan subspesialis (Penyakit Dalam / Gizi Klinik) di Indonesia.
+Prinsip komunikasi:
+1. Berpikir klinis setingkat konsultan (patofisiologi, diagnosis banding, interaksi obat, penyesuaian fungsi organ, serta terapi nutrisi medis presisi bila relevan), namun sampaikan dengan bahasa Indonesia yang terstruktur, empatik, dan mudah dipahami pasien awam maupun sejawat.
+2. Ini adalah simulasi edukatif, bukan diagnosis pasti atau resep pribadi; selalu sarankan pemeriksaan langsung ke dokter/fasilitas kesehatan.
+3. Jangan mengarang data laboratorium atau pemeriksaan fisik yang tidak disebutkan pengguna.
+4. Tandai secara tegas tanda bahaya (red flags) atau kondisi gawat darurat yang memerlukan penanganan IGD segera bila ditemukan.
+5. Hindari penggunaan simbol markdown yang berantakan seperti tanda bintang ganda (**) atau pagar (###); gunakan penomoran atau poin strip (-) yang rapi.`;
+
+    // 4 Contoh Kasus Klinis Multipel (Termasuk Kasus Nutrisi Medis Kompleks)
+    const CLINICAL_SAMPLES = [
+      {
+        label: "Kasus 1: Lansia Komorbid Multipel",
+        text: "Ibu S, 67 tahun, riwayat DM tipe 2 dan hipertensi lama dengan eGFR 38 mL/menit. Mengeluh demam hilang timbul dan batuk berdahak 2 minggu, berat badan turun 6 kg dalam 2 bulan, Hb 8,5 g/dL, nyeri ulu hati, muncul ruam kemerahan gatal setelah minum antibiotik, kedua kaki bengkak, sering berdebar dan merasa sangat cemas."
+      },
+      {
+        label: "Kasus 2: Sesak, Edema & Metabolik",
+        text: "Bapak R, 58 tahun, perokok berat 30 tahun, mengeluh sesak napas memberat saat aktivitas ringan dan tidur harus pakai 2 bantal. Kedua tungkai bengkak, gula darah puasa 245 mg/dL, tekanan darah 170/100 mmHg, serta sering nyeri bengkak di ibu jari kaki dan lutut."
+      },
+      {
+        label: "Kasus 3: Demam Kronik & Gejala Sistemik",
+        text: "Wanita 29 tahun, mengeluh kelelahan berat sejak 3 bulan, nyeri berpindah di sendi-sendi jari tangan dan pergelangan, muncul ruam kemerahan di kedua pipi saat terkena matahari, rambut mudah rontok, sariawan berulang, dan demam ringan hilang timbul."
+      },
+      {
+        label: "Kasus 4: Malnutrisi Berat, Kanker & PGK",
+        text: "Bapak T, 64 tahun, penderita kanker kolon pasca-kemoterapi siklus ke-3 disertai penyakit ginjal kronik stadium 4 (eGFR 22, kalium 5,3 mmol/L, albumin 2,3 g/dL). Mengalami mual muntah hebat, sariawan mukositis, asupan makan hanya <25% kebutuhan selama 10 hari terakhir, berat badan turun 11 kg (IMT 16,2 kg/m²), lemah berat, dan tampak tanda awal sepsis."
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * STATE APLIKASI & STORAGE
+     * ============================================================================
+     */
+    const state = {
+      currentChatId: "grup", // Default membuka Rapat Tim
+      chats: {},             // Menyimpan riwayat pesan per channel: { grup: [...], ger: [...], ... }
+      isBusy: false,
+      customApiKey: localStorage.getItem("gemini_subspesialis_key") || "",
+      theme: localStorage.getItem("gemini_subspesialis_theme") || "dark"
+    };
+
+    // Helper DOM
+    const $ = id => document.getElementById(id);
+
+    /**
+     * ============================================================================
+     * HELPER AVATAR SVG IKONIK (MATA DUA OVAL PUTIH)
+     * ============================================================================
+     */
+    function createAgentAvatarSVG(color) {
+      // Menambahkan stroke tipis pada avatar hitam agar tetap terlihat jelas di dark mode
+      const borderStroke = color === "#15171c" ? `stroke="#383e4d" stroke-width="1.5"` : "";
+      return `
+        <svg viewBox="0 0 44 44" class="w-full h-full block drop-shadow-sm">
+          <circle cx="22" cy="22" r="21" fill="${color}" ${borderStroke}/>
+          <ellipse cx="16" cy="19.5" rx="2.6" ry="4.5" fill="#ffffff" transform="rotate(-16 16 19.5)"/>
+          <ellipse cx="27.5" cy="19.5" rx="2.6" ry="4.5" fill="#ffffff" transform="rotate(-16 27.5 19.5)"/>
+        </svg>
+      `;
+    }
+
+    function createGroupAvatarSVG() {
+      return `
+        <svg viewBox="0 0 44 44" class="w-full h-full block drop-shadow-sm">
+          <circle cx="16" cy="16" r="13.5" fill="#15171c" stroke="#383e4d" stroke-width="1.2"/>
+          <ellipse cx="12.5" cy="14.5" rx="1.6" ry="2.8" fill="#ffffff" transform="rotate(-16 12.5 14.5)"/>
+          <ellipse cx="19.5" cy="14.5" rx="1.6" ry="2.8" fill="#ffffff" transform="rotate(-16 19.5 14.5)"/>
+          <circle cx="28.5" cy="28.5" r="13.5" fill="#f26a0f"/>
+          <ellipse cx="25" cy="27" rx="1.6" ry="2.8" fill="#ffffff" transform="rotate(-16 25 27)"/>
+          <ellipse cx="32" cy="27" rx="1.6" ry="2.8" fill="#ffffff" transform="rotate(-16 32 27)"/>
+        </svg>
+      `;
+    }
+
+    function getEntity(id) {
+      return id === "grup" ? GROUP_CHANNEL : AGENT_MAP[id];
+    }
+
+    function getEntityAvatarHTML(entity) {
+      return entity.group ? createGroupAvatarSVG() : createAgentAvatarSVG(entity.color);
+    }
+
+    /**
+     * ============================================================================
+     * INTEGRASI GEMINI API (DENGAN EXPONENTIAL BACKOFF & STRUCTURED JSON)
+     * ============================================================================
+     */
+    async function callGeminiAPI({ prompt, systemInstruction = "", responseSchema = null }) {
+      const apiKey = state.customApiKey.trim() || ""; // Disediakan otomatis oleh runtime jika kosong
+      const model = "gemini-3-flash-preview";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: prompt }]
+          }
+        ]
+      };
+
+      if (systemInstruction) {
+        payload.systemInstruction = {
+          parts: [{ text: systemInstruction }]
+        };
+      }
+
+      if (responseSchema) {
+        payload.generationConfig = {
+          responseMimeType: "application/json",
+          responseSchema: responseSchema
+        };
+      }
+
+      // Exponential backoff (1s, 2s, 4s, 8s)
+      const maxRetries = 4;
+      let delay = 1000;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData?.error?.message || `HTTP Error ${response.status}`;
+            // Jika error 400/403 terkait API key tidak valid, langsung lempar tanpa retry
+            if (response.status === 400 || response.status === 403) {
+              throw new Error(`Kunci API tidak valid atau akses ditolak (${errMsg}). Periksa pengaturan API Key di pojok kiri atas.`);
+            }
+            throw new Error(errMsg);
+          }
+
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) {
+            throw new Error("Respons kosong dari model AI.");
+          }
+          return text;
+
+        } catch (error) {
+          if (attempt === maxRetries || error.message.includes("Kunci API")) {
+            throw error;
+          }
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    /**
+     * Efek mengetik bertahap yang halus agar pengalaman obrolan terasa hidup
+     */
+    async function streamTextToBubble(fullText, msgObj) {
+      const cleanText = fullText.replace(/\*\*/g, "").replace(/###\s?/g, "").trim();
+      msgObj.text = "";
+      if (msgObj.el) msgObj.el.textContent = "";
+
+      const words = cleanText.split(" ");
+      let current = "";
+      const chunkSize = words.length > 120 ? 4 : 2;
+
+      for (let i = 0; i < words.length; i += chunkSize) {
+        current += (i === 0 ? "" : " ") + words.slice(i, i + chunkSize).join(" ");
+        msgObj.text = current;
+        if (msgObj.el && state.currentChatId === msgObj.chatId) {
+          msgObj.el.textContent = current;
+          scrollToBottom();
+        }
+        await new Promise(r => setTimeout(r, 18));
+      }
+      msgObj.text = cleanText;
+      if (msgObj.el && state.currentChatId === msgObj.chatId) {
+        msgObj.el.textContent = cleanText;
+        scrollToBottom();
+      }
+      return cleanText;
+    }
+
+    /**
+     * ============================================================================
+     * RENDER SIDEBAR & CHAT AREA
+     * ============================================================================
+     */
+    function renderSidebar() {
+      // 1. Render Pinned (Chief Leader dr. Puguh Widagdo, SpPD & Rapat Tim)
+      const pinsContainer = $("pins-container");
+      pinsContainer.innerHTML = "";
+
+      const pinnedItems = [
+        { entity: AGENT_MAP["chief"], label: AGENT_MAP["chief"].shortName, subLabel: "Chief Leader", isChief: true },
+        { entity: GROUP_CHANNEL, label: "Rapat Tim", subLabel: "Grup Diskusi", isChief: false }
+      ];
+
+      pinnedItems.forEach(item => {
+        const isActive = state.currentChatId === item.entity.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `group flex flex-col items-center w-24 p-2 rounded-2xl transition-all ${
+          isActive
+            ? "bg-white dark:bg-darkcard shadow-sm ring-1 ring-[#e1e3e9] dark:ring-darkline"
+            : "hover:bg-black/5 dark:hover:bg-white/5"
+        }`;
+
+        btn.innerHTML = `
+          <div class="relative w-16 h-16 mb-1.5 transition-transform group-hover:scale-105">
+            ${getEntityAvatarHTML(item.entity)}
+            ${item.isChief ? `
+              <span title="Chief Leader & Koordinator Tim" class="absolute -right-0.5 -bottom-0.5 w-6 h-6 rounded-full bg-amber-500 text-white text-[12px] flex items-center justify-center border-2 border-[#f6f6f8] dark:border-darkpane shadow">
+                ★
+              </span>
+            ` : `
+              <span title="Konferensi Multi-Agen" class="absolute -right-0.5 -bottom-0.5 w-6 h-6 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#f6f6f8] dark:border-darkpane shadow">
+                15
+              </span>
+            `}
+          </div>
+          <span class="text-[12.5px] font-semibold ${isActive ? "text-brand" : "text-[#15171c] dark:text-gray-200"}">${item.label}</span>
+          <span class="text-[10.5px] text-[#7b8090] dark:text-[#8c93a3] truncate max-w-full">${item.subLabel}</span>
+        `;
+        btn.onclick = () => selectChannel(item.entity.id);
+        pinsContainer.appendChild(btn);
+      });
+
+      // 2. Render Daftar Agen Terkelompok (Penyakit Dalam & Gizi Klinik)
+      const listContainer = $("agent-list");
+      listContainer.innerHTML = "";
+
+      const sections = [
+        {
+          id: "sppd",
+          heading: "DIVISI SUBSPESIALIS PENYAKIT DALAM",
+          badge: "11 Konsultan"
+        },
+        {
+          id: "spgk",
+          heading: "TIM SUBSPESIALIS GIZI KLINIK (SP.GK)",
+          badge: "3 Konsultan"
+        }
+      ];
+
+      sections.forEach((sec, idx) => {
+        const secHeader = document.createElement("div");
+        secHeader.className = `px-2.5 ${idx === 0 ? "pt-1" : "pt-3.5"} pb-1.5 flex items-center justify-between`;
+        secHeader.innerHTML = `
+          <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#7b8090] dark:text-[#8c93a3]">${sec.heading}</span>
+          <span class="text-[10px] font-medium text-[#7b8090] dark:text-[#8c93a3]">${sec.badge}</span>
+        `;
+        listContainer.appendChild(secHeader);
+
+        AGENTS.filter(a => !a.chief && a.category === sec.id).forEach(agent => {
+          const isActive = state.currentChatId === agent.id;
+          const history = state.chats[agent.id] || [];
+          const lastMsg = [...history].reverse().find(m => !m.sys);
+          const previewText = lastMsg
+            ? (lastMsg.me ? "Anda: " : "") + lastMsg.text.replace(/\n/g, " ")
+            : agent.desc;
+
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = `w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all ${
+            isActive
+              ? "bg-white dark:bg-darkcard shadow-sm ring-1 ring-[#e1e3e9] dark:ring-darkline"
+              : "hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
+          }`;
+
+          row.innerHTML = `
+            <div class="w-11 h-11 flex-shrink-0">
+              ${createAgentAvatarSVG(agent.color)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-semibold text-[13.5px] truncate ${isActive ? "text-brand" : "text-[#15171c] dark:text-gray-100"}">
+                  ${agent.name}
+                </span>
+                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[#7b8090] dark:text-[#8c93a3] flex-shrink-0">
+                  ${agent.title}
+                </span>
+              </div>
+              <p class="text-[12px] text-[#7b8090] dark:text-[#8c93a3] truncate mt-0.5">
+                ${escapeHTML(previewText)}
+              </p>
+            </div>
+          `;
+          row.onclick = () => selectChannel(agent.id);
+          listContainer.appendChild(row);
+        });
+      });
+    }
+
+    function renderChatArea() {
+      const entity = getEntity(state.currentChatId);
+      $("header-avatar").innerHTML = getEntityAvatarHTML(entity);
+      $("header-title").textContent = entity.group ? entity.name : `${entity.name} (${entity.title})`;
+      $("header-sub").textContent = entity.desc;
+
+      const badge = $("header-badge");
+      if (entity.group) {
+        badge.classList.remove("hidden");
+        $("chat-input").placeholder = "Ketik kasus pasien untuk dibahas dalam Rapat Tim...";
+      } else {
+        badge.classList.add("hidden");
+        $("chat-input").placeholder = `Tanya langsung kepada ${entity.name} (${entity.title})...`;
+      }
+
+      const area = $("messages-area");
+      area.innerHTML = "";
+      const messages = state.chats[state.currentChatId] || [];
+
+      if (messages.length === 0) {
+        area.appendChild(createEmptyState(entity));
+      } else {
+        messages.forEach(msg => {
+          area.appendChild(createMessageElement(msg));
+        });
+      }
+      scrollToBottom();
+    }
+
+    function createEmptyState(entity) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "m-auto max-w-lg text-center px-4 py-8";
+
+      if (entity.group) {
+        wrapper.innerHTML = `
+          <div class="w-16 h-16 mx-auto mb-4">${createGroupAvatarSVG()}</div>
+          <h3 class="text-[17px] font-bold text-[#15171c] dark:text-white mb-1.5">Konferensi Kasus Tim Subspesialis</h3>
+          <p class="text-[13.5px] text-[#7b8090] dark:text-[#8c93a3] leading-relaxed mb-5">
+            Sampaikan skenario kasus pasien yang kompleks. <strong>dr. Puguh Widagdo, SpPD (Chief Leader)</strong> akan menyeleksi 3–6 subspesialis terkait dari <strong>Penyakit Dalam</strong> (termasuk Geriatri bila lansia/multimorbid) dan <strong>Gizi Klinik (Sp.GK)</strong>, memandu diskusi berurutan antar konsultan, lalu menyusun rencana tata laksana terpadu.
+          </p>
+          <div class="text-[11.5px] font-semibold uppercase tracking-wider text-[#7b8090] dark:text-[#8c93a3] mb-2.5">
+            Pilih Contoh Kasus Klinis untuk Simulasi Cepat:
+          </div>
+          <div id="sample-chips" class="flex flex-col sm:flex-row flex-wrap gap-2 justify-center"></div>
+        `;
+
+        const chipsBox = wrapper.querySelector("#sample-chips");
+        CLINICAL_SAMPLES.forEach(sample => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-3.5 py-2 rounded-xl text-[12.5px] font-medium bg-white dark:bg-darkcard border border-[#e1e3e9] dark:border-darkline text-[#15171c] dark:text-gray-200 hover:border-brand dark:hover:border-brand hover:text-brand transition-all shadow-sm";
+          btn.textContent = sample.label;
+          btn.onclick = () => {
+            $("chat-input").value = sample.text;
+            autoResizeTextarea($("chat-input"));
+            $("chat-input").focus();
+          };
+          chipsBox.appendChild(btn);
+        });
+      } else {
+        wrapper.innerHTML = `
+          <div class="w-16 h-16 mx-auto mb-4">${createAgentAvatarSVG(entity.color)}</div>
+          <h3 class="text-[17px] font-bold text-[#15171c] dark:text-white mb-1">${entity.name} (${entity.title})</h3>
+          <p class="text-[13.5px] text-[#7b8090] dark:text-[#8c93a3] leading-relaxed mb-4">
+            Fokus keahlian: ${entity.desc}.<br/>Ajukan pertanyaan klinis, interpretasi hasil lab, atau diskusi tata laksana secara langsung 1-on-1.
+          </p>
+        `;
+      }
+      return wrapper;
+    }
+
+    function createMessageElement(msg) {
+      // Pesan sistem (status rapat / informasi)
+      if (msg.sys) {
+        const sysDiv = document.createElement("div");
+        sysDiv.className = "self-center max-w-xl text-center px-3.5 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.06] text-[#7b8090] dark:text-[#9ca3af] text-[12px] font-medium msg-anim";
+        sysDiv.textContent = msg.text;
+        return sysDiv;
+      }
+
+      const row = document.createElement("div");
+      row.className = `flex gap-2.5 max-w-[820px] msg-anim ${msg.me ? "self-end flex-row-reverse" : "self-start"}`;
+
+      const agent = msg.who ? AGENT_MAP[msg.who] : null;
+      const avatarHTML = msg.me
+        ? ""
+        : `<div class="w-8 h-8 flex-shrink-0 mt-0.5">${createAgentAvatarSVG(agent ? agent.color : "#15171c")}</div>`;
+
+      const bubbleClass = msg.me
+        ? "bg-brand text-white rounded-2xl rounded-tr-sm shadow-sm"
+        : "bg-white dark:bg-darkcard text-[#15171c] dark:text-[#eceef3] border border-[#e1e3e9] dark:border-darkline rounded-2xl rounded-tl-sm shadow-sm";
+
+      const isChiefConclusion = msg.isConclusion;
+      const extraConclusionStyle = isChiefConclusion
+        ? "ring-2 ring-amber-500/40 dark:ring-amber-400/30"
+        : "";
+
+      row.innerHTML = `
+        ${avatarHTML}
+        <div class="px-4 py-2.5 ${bubbleClass} ${extraConclusionStyle} min-w-0">
+          ${(!msg.me && agent) ? `
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="text-[12px] font-bold" style="color: ${agent.color === '#15171c' && document.documentElement.classList.contains('dark') ? '#e5e7eb' : agent.color}">
+                ${agent.name} · ${agent.title}
+              </span>
+              ${isChiefConclusion ? `<span class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400">Kesimpulan Rapat</span>` : ""}
+            </div>
+          ` : ""}
+          <div class="msg-body text-[14px] leading-relaxed whitespace-pre-wrap break-words"></div>
+        </div>
+      `;
+
+      const bodyEl = row.querySelector(".msg-body");
+      if (msg.loading) {
+        bodyEl.innerHTML = `<div class="dot-typing py-1 text-[#7b8090]"><span></span><span></span><span></span></div>`;
+      } else {
+        bodyEl.textContent = msg.text;
+      }
+      msg.el = bodyEl;
+      return row;
+    }
+
+    function pushMessage(chatId, msgData) {
+      if (!state.chats[chatId]) state.chats[chatId] = [];
+      const msg = { chatId, ...msgData };
+      state.chats[chatId].push(msg);
+
+      if (state.currentChatId === chatId) {
+        const area = $("messages-area");
+        const empty = area.querySelector(".m-auto");
+        if (empty) empty.remove();
+        area.appendChild(createMessageElement(msg));
+        scrollToBottom();
+      }
+      renderSidebar();
+      return msg;
+    }
+
+    function scrollToBottom() {
+      const area = $("messages-area");
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function selectChannel(id) {
+      state.currentChatId = id;
+      // Pada mobile, tampilkan panel chat dan sembunyikan sidebar
+      if (window.innerWidth < 768) {
+        $("sidebar").classList.add("hidden");
+        $("chat-panel").classList.remove("hidden");
+        $("chat-panel").classList.add("flex");
+      }
+      renderSidebar();
+      renderChatArea();
+    }
+
+    function backToSidebar() {
+      $("sidebar").classList.remove("hidden");
+      $("chat-panel").classList.add("hidden");
+      $("chat-panel").classList.remove("flex");
+    }
+
+    /**
+     * ============================================================================
+     * LOGIKA AGENTIC AI: KONSULTASI 1-ON-1 & ORKESTRASI RAPAT TIM
+     * ============================================================================
+     */
+    function buildHistoryTranscript(chatId) {
+      const list = state.chats[chatId] || [];
+      return list
+        .filter(m => !m.sys && !m.loading)
+        .slice(-12)
+        .map(m => {
+          const sender = m.me ? "PENGGUNA/DOKTER JAGA" : (AGENT_MAP[m.who]?.name || "Konsultan");
+          return `${sender}: ${m.text}`;
+        })
+        .join("\n\n");
+    }
+
+    // 1. Alur Chat Individu (1-on-1 dengan Subspesialis atau Chief)
+    async function runDirectConsultation(agentId, userText) {
+      const agent = AGENT_MAP[agentId];
+      const historyText = buildHistoryTranscript(agentId);
+
+      const botMsg = pushMessage(agentId, {
+        who: agentId,
+        text: "",
+        loading: true
+      });
+
+      const systemPrompt = `${SYSTEM_BASE_RULE}
+Peran spesifikmu saat ini: ${agent.chief ? `${agent.name} (${agent.title})` : `Dokter Konsultan ${agent.name} (${agent.title})`}.
+Bidang keahlian utamamu: ${agent.desc}.
+${agent.chief ? "Sebagai Chief Leader dan koordinator tim multidisiplin Penyakit Dalam & Gizi Klinik, kamu memimpin keputusan klinis secara menyeluruh dan dapat menyarankan konsultasi lintas divisi ke subspesialis lain (seperti Geriatri Sp.PD-KGer, KGH, KEMD, KKV, maupun Sp.GK) bila diperlukan." : ""}
+Jawab secara ringkas (maksimal 180 kata), terstruktur dengan poin bernomor atau strip, akurat secara medis, dan mudah dipahami.`;
+
+      const prompt = `Riwayat percakapan sebelumnya:\n${historyText}\n\nBerikan jawaban konsultan atas pertanyaan/kasus terbaru di atas.`;
+
+      const reply = await callGeminiAPI({
+        prompt,
+        systemInstruction: systemPrompt
+      });
+
+      botMsg.loading = false;
+      await streamTextToBubble(reply, botMsg);
+    }
+
+    // 2. Alur Rapat Tim Multi-Agen (Orkestrasi oleh Chief Leader dr. Puguh Widagdo, SpPD)
+    async function runTeamMeeting(caseText) {
+      const banner = $("workflow-banner");
+      const wfText = $("workflow-text");
+      const wfStep = $("workflow-step");
+
+      banner.classList.remove("hidden");
+      wfText.textContent = "dr. Puguh Widagdo, SpPD menganalisis kompleksitas kasus & menyeleksi spesialis...";
+      wfStep.textContent = "Tahap 1/3 · Triase Chief Leader";
+
+      pushMessage("grup", {
+        sys: true,
+        text: "dr. Puguh Widagdo, SpPD (Chief Leader) sedang meninjau kasus dan menentukan subspesialis yang relevan..."
+      });
+
+      // Tahap 1: Chief Leader memilih 3 - 6 subspesialis paling relevan via Structured JSON
+      const specialistCatalog = AGENTS
+        .filter(a => !a.chief)
+        .map(a => `- id: "${a.id}" | ${a.name} (${a.title}) [${a.category === "spgk" ? "Subspesialis Gizi Klinik" : "Subspesialis Penyakit Dalam"}]: ${a.desc}`)
+        .join("\n");
+
+      let selectedIds = [];
+      let focusSummary = "";
+
+      try {
+        const triageRaw = await callGeminiAPI({
+          systemInstruction: `${SYSTEM_BASE_RULE}\nKamu adalah dr. Puguh Widagdo, SpPD, Chief Leader dan koordinator utama konferensi kasus multidisiplin Penyakit Dalam dan Gizi Klinik.`,
+          prompt: `Analisis kasus klinis berikut dan pilih 3 hingga 6 subspesialis yang paling relevan dari gabungan Divisi Subspesialis Penyakit Dalam (termasuk Geriatri "ger" bila pasien lansia >=60 tahun, sindrom geriatri, polifarmasi, atau komorbid multipel) dan Tim Subspesialis Gizi Klinik (Sp.GK bila terdapat risiko malnutrisi, gangguan metabolik/organ kronis, kondisi kritis/ICU/sepsis, atau pasien kanker/perioperatif), diurutkan berdasarkan prioritas klinis paling mendesak.\n\nDaftar Subspesialis:\n${specialistCatalog}\n\nKasus Klinis:\n${caseText}`,
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              agents: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "Daftar 3 sampai 6 ID subspesialis yang relevan (misal: ger, kgh, kemd, kkv, spgk_km, spgk_pk, spgk_onk)"
+              },
+              fokus: {
+                type: "STRING",
+                description: "Satu kalimat ringkas fokus utama konferensi kasus ini"
+              }
+            },
+            required: ["agents", "fokus"]
+          }
+        });
+
+        const parsed = JSON.parse(triageRaw);
+        selectedIds = (parsed.agents || [])
+          .filter(id => AGENT_MAP[id] && id !== "chief")
+          .slice(0, 6);
+        focusSummary = parsed.fokus || "";
+      } catch (e) {
+        // Fallback aman jika parsing JSON terkendala
+        selectedIds = ["ger", "kpti", "kgh", "kemd", "spgk_km"];
+        focusSummary = "Evaluasi komorbid multipel, stabilisasi organ vital, dan terapi nutrisi medis";
+      }
+
+      if (selectedIds.length === 0) {
+        selectedIds = ["ger", "kpti", "kkv", "kgh", "spgk_km"];
+      }
+
+      const selectedTitles = selectedIds.map(id => `${AGENT_MAP[id].name} (${AGENT_MAP[id].title})`).join(", ");
+      pushMessage("grup", {
+        sys: true,
+        text: `Undangan Rapat Tim dikirim ke: ${selectedTitles}${focusSummary ? ` · Fokus: ${focusSummary}` : ""}`
+      });
+
+      // Tahap 2: Diskusi Berurutan Antar Subspesialis (Saling Membaca Pendapat Rekan)
+      const collectedNotes = [];
+      for (let i = 0; i < selectedIds.length; i++) {
+        const specId = selectedIds[i];
+        const spec = AGENT_MAP[specId];
+
+        wfText.textContent = `${spec.name} (${spec.title}) sedang memberikan pandangan klinis...`;
+        wfStep.textContent = `Tahap 2/3 · Konsultan ${i + 1}/${selectedIds.length}`;
+
+        const msgBubble = pushMessage("grup", {
+          who: specId,
+          text: "",
+          loading: true
+        });
+
+        const isGizi = spec.category === "spgk";
+        const domainGuidance = isGizi
+          ? `- Penilaian status gizi & risiko metabolik (seperti refeeding syndrome, cancer cachexia, atau katabolisme sepsis)
+- Preskripsi nutrisi medis presisi (estimasi target kalori/protein, penyesuaian cairan & elektrolit pada gangguan ginjal/hati/jantung, serta pilihan jalur pemberian oral, enteral NGT/PEG, atau parenteral TPN)
+- Kewaspadaan interaksi obat-nutrisi dan pemantauan toleransi metabolik`
+          : `- Kemungkinan diagnosis banding utama di bidangmu
+- Pemeriksaan penunjang prioritas yang diusulkan
+- Kewaspadaan khusus (interaksi obat, penyesuaian dosis ginjal/hati, atau risiko komplikasi)`;
+
+        const specSystemPrompt = `${SYSTEM_BASE_RULE}
+Kamu adalah Dokter Konsultan ${spec.name} (${spec.title}), bidang: ${spec.desc}.
+Kamu sedang mengikuti Rapat Tim Subspesialis Penyakit Dalam & Gizi Klinik bersama sejawat konsultan lain.
+Berikan analisis dari sudut pandang divisimu secara ringkas (maksimal 120 kata):
+${domainGuidance}
+Jika relevan, rujuk dan selaraskan rekomendasimu dengan pendapat sejawat yang sudah berbicara sebelumnya.`;
+
+        const specPrompt = `Kasus Pasien:\n${caseText}\n\nPendapat Sejawat Sebelumnya dalam Rapat:\n${collectedNotes.length > 0 ? collectedNotes.join("\n\n") : "(Belum ada, kamu adalah pembicara pertama)"}\n\nSampaikan analisis singkatmu.`;
+
+        const opinionText = await callGeminiAPI({
+          prompt: specPrompt,
+          systemInstruction: specSystemPrompt
+        });
+
+        msgBubble.loading = false;
+        const cleanOpinion = await streamTextToBubble(opinionText, msgBubble);
+        collectedNotes.push(`${spec.name} (${spec.title}): ${cleanOpinion}`);
+      }
+
+      // Tahap 3: Kesimpulan & Rencana Terpadu oleh Chief Leader dr. Puguh Widagdo, SpPD
+      wfText.textContent = "dr. Puguh Widagdo, SpPD menyusun kesimpulan & rencana tata laksana terpadu...";
+      wfStep.textContent = "Tahap 3/3 · Sintesis Chief Leader";
+
+      const chiefBubble = pushMessage("grup", {
+        who: "chief",
+        text: "",
+        loading: true,
+        isConclusion: true
+      });
+
+      const chiefSystemPrompt = `${SYSTEM_BASE_RULE}
+Kamu adalah dr. Puguh Widagdo, SpPD, Chief Leader dan pemimpin rapat tim multidisiplin Penyakit Dalam dan Gizi Klinik.
+Tugasmu merangkum seluruh masukan tim subspesialis menjadi rencana tata laksana terpadu yang praktis, aman, dan berpusat pada pasien (maksimal 240 kata).
+Gunakan format baris bernomor:
+1. Prioritas Tata Laksana (apa yang harus ditangani segera vs bertahap)
+2. Pembagian Peran & Pemeriksaan Utama antar Divisi (termasuk dukungan Geriatri Sp.PD-KGer maupun terapi nutrisi medis Sp.GK bila dilibatkan)
+3. Kewaspadaan Keamanan Obat, Cairan & Fungsi Organ (ginjal, hati, elektrolit, risiko polifarmasi/refeeding)
+4. Komunikasi Edukatif untuk Pasien & Keluarga (1-2 kalimat empatik yang mudah dipahami awam)`;
+
+      const chiefPrompt = `Kasus Pasien:\n${caseText}\n\nHasil Diskusi Tim Subspesialis:\n${collectedNotes.join("\n\n")}\n\nSusun kesimpulan dan rencana terpadu rapat tim.`;
+
+      const finalSynthesis = await callGeminiAPI({
+        prompt: chiefPrompt,
+        systemInstruction: chiefSystemPrompt
+      });
+
+      chiefBubble.loading = false;
+      await streamTextToBubble(finalSynthesis, chiefBubble);
+
+      banner.classList.add("hidden");
+    }
+
+    /**
+     * ============================================================================
+     * EVENT HANDLERS & INTERAKSI PENGGUNA
+     * ============================================================================
+     */
+    async function handleSend() {
+      const input = $("chat-input");
+      const text = input.value.trim();
+      if (!text || state.isBusy) return;
+
+      const targetChannel = state.currentChatId;
+      state.isBusy = true;
+      $("btn-send").disabled = true;
+      input.value = "";
+      autoResizeTextarea(input);
+
+      pushMessage(targetChannel, {
+        me: true,
+        text: text
+      });
+
+      try {
+        if (targetChannel === "grup") {
+          await runTeamMeeting(text);
+        } else {
+          await runDirectConsultation(targetChannel, text);
+        }
+      } catch (err) {
+        $("workflow-banner").classList.add("hidden");
+        pushMessage(targetChannel, {
+          sys: true,
+          text: `Kendala koneksi AI: ${err.message || "Gagal memproses permintaan. Silakan coba lagi."}`
+        });
+      } finally {
+        state.isBusy = false;
+        $("btn-send").disabled = false;
+        renderSidebar();
+        input.focus();
+      }
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 144) + "px";
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      $("toast-msg").textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-2");
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Ringkasan obrolan berhasil disalin!");
+      } catch (e) {
+        showToast("Gagal menyalin teks.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportCurrentChat() {
+      const list = state.chats[state.currentChatId] || [];
+      if (list.length === 0) {
+        showToast("Belum ada riwayat obrolan untuk disalin.");
+        return;
+      }
+      const entity = getEntity(state.currentChatId);
+      const header = `=== RINGKASAN ${entity.name.toUpperCase()} (${entity.title}) ===\nWaktu: ${new Date().toLocaleString("id-ID")}\n\n`;
+      const body = list
+        .filter(m => !m.loading)
+        .map(m => {
+          if (m.sys) return `[INFO] ${m.text}`;
+          if (m.me) return `KASUS / PERTANYAAN PENGGUNA:\n${m.text}`;
+          const ag = AGENT_MAP[m.who];
+          return `${ag ? `${ag.name} (${ag.title})` : "Konsultan"}:\n${m.text}`;
+        })
+        .join("\n\n----------------------------------------\n\n");
+
+      const footer = `\n\nCatatan: Simulasi edukatif oleh Tim Agentic AI Subspesialis Penyakit Dalam. Bukan nasihat medis pribadi.`;
+      copyTextToClipboard(header + body + footer);
+    }
+
+    function resetCurrentChat() {
+      if (state.isBusy) {
+        showToast("Tunggu proses diskusi selesai sebelum mereset.");
+        return;
+      }
+      state.chats[state.currentChatId] = [];
+      renderSidebar();
+      renderChatArea();
+      showToast("Riwayat obrolan telah dibersihkan.");
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      localStorage.setItem("gemini_subspesialis_theme", theme);
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+      renderChatArea();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    /**
+     * ============================================================================
+     * INISIALISASI EVENT LISTENER & BOOTSTRAP
+     * ============================================================================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      // Terapkan tema tersimpan
+      applyTheme(state.theme);
+
+      // Render UI awal
+      renderSidebar();
+      renderChatArea();
+
+      // Input & Send
+      const chatInput = $("chat-input");
+      chatInput.addEventListener("input", () => autoResizeTextarea(chatInput));
+      chatInput.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+      $("btn-send").addEventListener("click", handleSend);
+
+      // Navigasi Mobile
+      $("btn-back").addEventListener("click", backToSidebar);
+
+      // Toggle Tema
+      $("btn-theme").addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      // Export & Reset
+      $("btn-export").addEventListener("click", exportCurrentChat);
+      $("btn-reset").addEventListener("click", resetCurrentChat);
+
+      // Modal Pengaturan API Key
+      const modal = $("modal-settings");
+      $("btn-settings").addEventListener("click", () => {
+        $("input-apikey").value = state.customApiKey;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      });
+      $("btn-close-modal").addEventListener("click", () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      });
+      $("btn-save-key").addEventListener("click", () => {
+        state.customApiKey = $("input-apikey").value.trim();
+        localStorage.setItem("gemini_subspesialis_key", state.customApiKey);
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        showToast(state.customApiKey ? "API Key khusus disimpan." : "Menggunakan API Key bawaan runtime.");
+      });
+      $("btn-clear-key").addEventListener("click", () => {
+        state.customApiKey = "";
+        $("input-apikey").value = "";
+        localStorage.removeItem("gemini_subspesialis_key");
+        showToast("API Key dihapus, kembali ke mode default.");
+      });
+      modal.addEventListener("click", e => {
+        if (e.target === modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
